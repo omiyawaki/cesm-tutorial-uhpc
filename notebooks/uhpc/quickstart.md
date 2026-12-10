@@ -161,7 +161,7 @@ It prints the `sbatch` commands CESM will use, including `-p hpcc` and `--time 0
 
 `-a="--exclude=hpcc03,hpcc04"` keeps the job off hpcc03 and hpcc04, the two nodes reserved for GPU work. CESM doesn't add this for you, so always add it when you submit. Type the `=` right after `-a`: without it, `case.submit` mistakes `--exclude` for one of its own options and stops with `expected one argument`. You should see lines that include `Submitted job id is` followed by a number, once for `case.run` (the model) and once for `case.st_archive` (copying the output afterwards). Write the numbers down, since you'll need them if something goes wrong.
 
-You're submitting from the terminal of your VS Code session, and that works fine. `./case.submit` hands the run to the queue as its own job, which doesn't depend on your session. A 5-day run takes about 45 minutes once it starts, and it may wait in the queue before that if the cluster is busy. It keeps running if you close OnDemand, delete your VS Code session or shut your Mac, so you don't need to watch it.
+You're submitting from the terminal of your VS Code session, and that works fine. `./case.submit` hands the run to the queue as its own job, which doesn't depend on your session. A 5-day run takes 30 to 45 minutes once it starts, and it may wait in the queue before that if the cluster is busy. It keeps running if you close OnDemand, delete your VS Code session or shut your Mac, so you don't need to watch it.
 
 ## 7. Check on the job
 

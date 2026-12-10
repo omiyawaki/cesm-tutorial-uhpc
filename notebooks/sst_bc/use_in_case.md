@@ -70,7 +70,7 @@ Then submit the case again, exactly as in the quickstart:
 ./case.submit -a="--exclude=hpcc03,hpcc04"
 ```
 
-The case starts again from day 1, now with your SST file. Like before, it may wait in the queue first. Check on it with `squeue -u $USER`. About 45 minutes after it starts, there is no job row under the header and `cat CaseStatus` ends with `case.run success` and `st_archive success`. Then look for your file name in the data-ocean log:
+The case starts again from day 1, now with your SST file. Like before, it may wait in the queue first. Check on it with `squeue -u $USER`. About 30 to 45 minutes after it starts, there is no job row under the header and `cat CaseStatus` ends with `case.run success` and `st_archive success`. Then look for your file name in the data-ocean log:
 
 ```bash
 zgrep "readstrm) open" $MYROOT/archive/f2000.test/logs/ocn.log.*
