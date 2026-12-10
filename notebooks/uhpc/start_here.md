@@ -12,18 +12,18 @@ You only need to do these once, at the start of your first session.
 
 1. **Install the Union VPN.** The cluster's websites only load on the campus network or through the Union VPN, so you'll need the VPN whenever you're off campus. In your Mac's web browser, go to <https://unionvpn.union.edu>, set **Group** to **STUDENT**, and log in with your Union username (without `@union.edu`) and your Union password. Click **Download** and install **Cisco Secure Client**. When macOS shows "Action Required", open **System Settings** → **Privacy & Security** and allow the Cisco Secure Client VPN service. Then open the app, type `unionvpn.union.edu` as the server if it's empty, choose the **STUDENT** group, and sign in through the Union (Okta) login page. ITS describes the same steps in [How to Use the Cisco VPN Client (Mac/PC)](https://union.teamdynamix.com/TDClient/1831/Portal/KB/Article/56060/How-to-Use-the-Cisco-VPN-Client-Mac-PC). If the VPN itself gives you trouble, the ITS Help Desk can fix it faster than I can: <a href="mailto:helpdesk@union.edu">helpdesk@union.edu</a> or (518) 388-6400.
 2. **Sign in to the cluster.** Connect the VPN, go to <https://ondemand.hpc.union.edu>, and sign in. Your cluster username is the first part of your Union email address (the part before `@union.edu`). The password is where people usually get stuck: your cluster password is not your Union (Okta) password. The cluster administrators emailed you a temporary password when they made your account, and you chose a new cluster password the first time you logged in. That cluster password is the one to use here, and your Union password is only for the VPN. If you haven't logged in to the cluster yet and aren't sure how to set your password, email me and we'll do it together.
-3. **Check your group.** Click **Clusters** → **HPC Cluster Shell Access**. A command line opens in a new browser tab, which I'll call the OnDemand Shell tab. Type `id` and press **Enter**. The list of groups should include `res-miyawaki`, our research group, which owns the CESM files. Without it you can't read the model code.
+3. **Check your group.** Start a VS Code session and open a terminal, as described in {ref}`VS Code <uhpc-vscode>` on the [Open OnDemand and shell basics](ondemand_basics.md) page. Type `id` in the terminal and press **Enter**. The list of groups should include `res-miyawaki`, our research group, which owns the CESM files. Without it you can't read the model code.
 
-If `id` doesn't list `res-miyawaki`, I haven't added you to the group yet, so just email me and I'll add you. In the meantime you can do step 1 of "The steps" below, which doesn't need the group. Once I've added you, close every OnDemand tab, sign out, and sign in again. Group changes can take up to an hour to reach the cluster, so if it's still missing right away, give it a little time.
+If `id` doesn't list `res-miyawaki`, I haven't added you to the group yet, so just email me and I'll add you. In the meantime you can do step 1 of "The steps" below, which doesn't need the group. Once I've added you, delete your VS Code session, close every OnDemand tab, sign out, and sign in again, then start a new session. Group changes can take up to an hour to reach the cluster, so if it's still missing right away, give it a little time.
 
 ## Every time you sit down to work
 
 1. Connect the Cisco Secure Client VPN.
 2. Go to <https://ondemand.hpc.union.edu> and sign in.
-3. Click **Clusters** → **HPC Cluster Shell Access**.
-4. Type `tmux attach -t cesm || tmux new -s cesm` and press **Enter**. This puts you back where you left off, or starts a new tmux session if there isn't one. You'll know you're inside tmux when there's a green bar at the bottom of the window. If that bar is already there, skip this line. [Open OnDemand and shell basics](ondemand_basics.md) explains what tmux is and why we use it.
+3. Click **Interactive Apps** → **Servers** → **VS Code**, check the form (4 hours, 4 cores, and your folder), and click **Launch**. When the card says **Running**, click **Connect to VS Code**. If you left a VS Code session running last time and it hasn't ended yet, click **My Interactive Sessions** and connect to that one instead.
+4. In VS Code, click the menu button at the top left, then **Terminal** → **New Terminal**. If a terminal is already open from last time, use that one.
 
-When you're done for the day, close the browser tab and disconnect the VPN. Your tmux session and any jobs you've submitted keep running on the cluster without you.
+When you're done for the day, go back to the OnDemand tab, click **My Interactive Sessions**, and click **Delete** on the VS Code card so its cores go back to the cluster. Then disconnect the VPN. Any jobs you've submitted keep running on the cluster without you.
 
 ## The steps
 
@@ -35,7 +35,7 @@ When you're done for the day, close the browser tab and disconnect the VPN. Your
 
 ## Sharing the cluster
 
-The cluster is shared with other people on campus, so a few habits matter. Stick to the two 5-day tests here, and check with me before you submit anything longer. Always submit with `./case.submit -a="--exclude=hpcc03,hpcc04"`, which keeps your job off the GPU nodes.
+The cluster is shared with other people on campus, so a few habits matter. Delete your VS Code and Jupyter sessions when you stop working, because each one holds cores until its hours run out. Stick to the two 5-day tests here, and check with me before you submit anything longer. Always submit with `./case.submit -a="--exclude=hpcc03,hpcc04"`, which keeps your job off the GPU nodes.
 
 Every Sunday from 12:45 to 5:45 AM (Eastern time) the whole cluster is reserved for weekly maintenance tests, so a job that would still be running at 12:45 AM on Sunday waits in the queue (`PD` in `squeue`) until 5:45 AM. That's expected, so just leave it there.
 

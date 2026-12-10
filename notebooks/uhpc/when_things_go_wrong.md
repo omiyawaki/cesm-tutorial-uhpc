@@ -2,7 +2,7 @@
 
 Errors are a normal part of running CESM, and I get them too. Most have a known cause, and the common ones are below. Find the message you see, or the step you were on, and follow the fix. If that doesn't fix it, email me (<a href="mailto:miyawako@union.edu">miyawako@union.edu</a>) and paste the command you typed and the error you're seeing. Pasted text is easier for me to work with than a screenshot. While you wait, go on with whatever you can do without it.
 
-When a command fails, read the **first** error message it printed. The last lines are often just other parts of the program stopping because of that first problem, so they can look worse than the real cause. To copy a message out of the Shell tab, select it with the mouse and press **Cmd-C**.
+When a command fails, read the **first** error message it printed. The last lines are often just other parts of the program stopping because of that first problem, so they can look worse than the real cause. To copy a message out of the terminal, select it with the mouse and press **Cmd-C**.
 
 ## Getting in
 
@@ -14,39 +14,35 @@ You're not on the campus network, or the VPN isn't connected. Connect the **Cisc
 
 The username or password is wrong, and almost always it's the password. Use your cluster username (the first part of your Union email address, the part before `@union.edu`) and your cluster password. The cluster password is not your Union (Okta) password: it is the one you chose the first time you logged in to the cluster. For a forgotten cluster password, email the cluster administrators at <a href="mailto:hpcadmin@union.edu">hpcadmin@union.edu</a> from your Union email address and ask them to reset it.
 
-### The Shell tab says the connection closed
+### The VS Code tab says it can't connect, or the terminal is gone
 
-That's normal. The OnDemand Shell closes after about 5 minutes without typing, and after about 1 hour no matter what. If you were inside tmux, nothing is lost. Open **Clusters** → **HPC Cluster Shell Access** again and type `tmux attach -t cesm || tmux new -s cesm`.
+Your VS Code session ended, either because its hours ran out or because it was deleted. Go to the OnDemand dashboard tab and click **My Interactive Sessions**. If the VS Code card is gone, start a new session ({ref}`Starting a session <uhpc-vscode>`) and open a terminal. Your files are all still there. A command that was running in the old terminal, such as a build or a download, stopped when the session ended, so start it again. Jobs you submitted with `./case.submit` are separate and keep running.
 
-### `tmux attach` says `no sessions` or `can't find session`
+### The session stays at `Queued`
 
-The tmux session ended, for example because the login computer restarted. If you typed `tmux attach -t cesm || tmux new -s cesm`, a new session has already started, with a green bar at the bottom. If you typed only `tmux attach -t cesm`, type `tmux new -s cesm`. Then `cd` back to the folder you were in, for example `cd $MYROOT/cases/f2000.test`. Anything you were building when the session ended has to be started again, which is annoying but harmless.
+VS Code and Jupyter sessions are jobs too, so they wait for free processors like any other job. It's normal, especially when the cluster is busy. Leave the page open. The session starts by itself, and the **Connect to VS Code** (or **Connect to Jupyter**) button appears.
 
-### `duplicate session: cesm`
+### The terminal won't open, or VS Code says **Restricted Mode**
 
-You typed `tmux new -s cesm` while a session called `cesm` was still running. Nothing is wrong. Type `tmux attach -t cesm` to go back to it.
+VS Code is asking whether you trust the authors of the files in the folder, and the terminal opens only after you answer. Click **Trust Folder & Continue** in the box that appeared. It's your own folder, so it's safe to trust.
 
-### `sessions should be nested with care`
+### **Save** fails, or the file won't change
 
-You are already inside tmux (there is a green bar at the bottom of the window), so there is nothing to attach to. Keep working where you are.
-
-### The file editor does not open, or **Save** fails
-
-First check the path at the top of the editor tab. You can only save files you are allowed to change, such as the files in your home folder and in `/usr/local/research/miyawaki/users/<your-username>`. If the editor still doesn't work, edit the file in the OnDemand Shell tab with `nano`, a text editor that runs inside the Shell. Type `nano` and the file name, for example `nano ~/.bashrc`. Move with the arrow keys, because clicking doesn't move the cursor in `nano`. Paste with **Cmd-V**. Press **Ctrl-O** (hold the Control key and press O), then **Enter** to save, and **Ctrl-X** to quit.
+First look at the path above the file in the editor, or hover over the tab. You can only save files you are allowed to change, such as the files in your home folder and in `/usr/local/research/miyawaki/users/<your-username>`. Files under the shared CESM code and input data are read-only for you on purpose, so don't try to get around that. If you opened your own file and the error says something like "permission denied", email me the exact message.
 
 ## Permissions and setup
 
 ### `Permission denied` on anything under `/usr/local/research/miyawaki`, or `ENV.sh: Permission denied`
 
-Your account isn't in the `res-miyawaki` group yet, or I added the group after you logged in. Type `id`. If `res-miyawaki` is missing, close every OnDemand tab, sign out, and sign in again, then type `id` again. If it's still missing, email me and I'll add you. After I add you to the group, sign out and sign in again. Group changes can take up to an hour to reach the cluster.
+Your account isn't in the `res-miyawaki` group yet, or I added the group after you logged in. Type `id`. If `res-miyawaki` is missing, delete your VS Code session, close every OnDemand tab, sign out, and sign in again, then start a new session and type `id` again in its terminal. If it's still missing, email me and I'll add you. After I add you to the group, do the same: delete your session, sign out, sign in, and start a new session. Group changes can take up to an hour to reach the cluster.
 
 ### `cesm-deps/ENV.sh: No such file or directory`
 
-The `source` line in `~/.bashrc` almost certainly has a typing mistake in the path. Open `~/.bashrc` in the file editor ({ref}`Editing text files <uhpc-editing>`) and compare the line with the block in step 3 of the [quickstart](quickstart.md). It must be exactly `source /usr/local/research/miyawaki/opt/cesm-deps/ENV.sh`. Click **Save**, then run `source ~/.bashrc` in the Shell tab. If the path is correct and you still see the message together with `Permission denied`, see the entry above.
+The `source` line in `~/.bashrc` almost certainly has a typing mistake in the path. Open `~/.bashrc` in the editor ({ref}`Editing files and looking at pictures <uhpc-editing>`) and compare the line with the block in step 3 of the [quickstart](quickstart.md). It must be exactly `source /usr/local/research/miyawaki/opt/cesm-deps/ENV.sh`. Press **Cmd-S** to save, then run `source ~/.bashrc` in the terminal. If the path is correct and you still see the message together with `Permission denied`, see the entry above.
 
 ### `$MYROOT` is empty
 
-`echo $MYROOT` prints an empty line, so commands such as `cd $MYROOT/cases` go to the wrong place. The `export MYROOT=...` line is missing from `~/.bashrc` or has a typing mistake. Open `~/.bashrc` in the file editor ({ref}`Editing text files <uhpc-editing>`), compare the three lines at the end with the block in step 3 of the [quickstart](quickstart.md), and fix or add them. Click **Save**, then run `source ~/.bashrc` in the Shell tab. Then `echo $MYROOT` should print `/usr/local/research/miyawaki/users/` followed by your username.
+`echo $MYROOT` prints an empty line, so commands such as `cd $MYROOT/cases` go to the wrong place. The `export MYROOT=...` line is missing from `~/.bashrc` or has a typing mistake. Open `~/.bashrc` in the editor ({ref}`Editing files and looking at pictures <uhpc-editing>`), compare the three lines at the end with the block in step 3 of the [quickstart](quickstart.md), and fix or add them. Press **Cmd-S** to save, then run `source ~/.bashrc` in the terminal. Then `echo $MYROOT` should print `/usr/local/research/miyawaki/users/` followed by your username.
 
 ### `Disk quota exceeded`
 
@@ -64,7 +60,7 @@ The case was created without `--output-root $MYROOT/scratch`, so it points at a 
 
 ### `case.build` stops with an error
 
-The build output itself rarely says what went wrong, but it prints the name of a log file next to the error, for example `.../bld/atm.bldlog.<date>`. Open it with `less <path-to-log>` and press **Shift-G** to jump to the end, where the error is, and **Q** to quit. If you'd rather use the mouse, open the `bld` folder in the Files app and click the log's name to read it in the browser. Also check that you ran the `source .../ENV.sh` line in this shell (it is in your `~/.bashrc`). Then run `./case.build` again. If it fails the same way, email me the last 30 lines of that log.
+The build output itself rarely says what went wrong, but it prints the name of a log file next to the error, for example `.../bld/atm.bldlog.<date>`. Open it with `less <path-to-log>` and press **Shift-G** to jump to the end, where the error is, and **Q** to quit. If you'd rather use the mouse, open the `bld` folder in the file browser on the left in VS Code (it's inside `scratch`, in a folder named after your case) and click the log's name to read it in the editor. Also check that you ran the `source .../ENV.sh` line in this terminal (it is in your `~/.bashrc`). Then run `./case.build` again. If it fails the same way, email me the last 30 lines of that log.
 
 ## Jobs
 
@@ -90,12 +86,12 @@ grep -i -m 5 error cesm.log.*
 `ls -t | head` lists the newest files first. `tail -n 30` shows the last 30 lines of the log, and `grep -i -m 5 error` shows the first 5 lines that contain "error". The log of the component that failed (`atm.log.*`, `lnd.log.*`, `ice.log.*`, `ocn.log.*`) usually says more near its end. These are the causes I'd check first:
 
 - An error that mentions your SST file name: the SST file in `SSTICE_DATA_FILENAME` was moved, renamed or mistyped. Check it with `./xmlquery SSTICE_DATA_FILENAME` and `ls -l <that path>`.
-- `ABORT` in `ice.log`: check that the four sea-ice lines from step 5 of the quickstart are in the case, with `cat user_nl_cice`. Add any that are missing in the file editor ({ref}`Editing text files <uhpc-editing>`) and submit again.
+- `ABORT` in `ice.log`: check that the four sea-ice lines from step 5 of the quickstart are in the case, with `cat user_nl_cice`. Add any that are missing in the editor ({ref}`Editing files and looking at pictures <uhpc-editing>`) and submit again.
 - An error about a missing input file: the shared input data does not have a file this case needs. Don't download it yourself. Email me the exact message and leave this case as it is, and I'll add the file.
 
 ### `sacct` shows `OUT_OF_MEMORY`
 
-The land model was converting its starting file to the model grid and ran out of memory. Check that the `finidat` line from step 5 of the [quickstart](quickstart.md) is in the case, with `cat user_nl_clm`. Add it in the file editor ({ref}`Editing text files <uhpc-editing>`) if it's missing, and submit again.
+The land model was converting its starting file to the model grid and ran out of memory. Check that the `finidat` line from step 5 of the [quickstart](quickstart.md) is in the case, with `cat user_nl_clm`. Add it in the editor ({ref}`Editing files and looking at pictures <uhpc-editing>`) if it's missing, and submit again.
 
 ### `sacct` shows `TIMEOUT`
 
@@ -112,10 +108,6 @@ The model ran fine, and only the step that copies the output afterwards failed, 
 
 ## Jupyter
 
-### The session stays at `Queued`
-
-Jupyter sessions are jobs too, so they wait for free processors like any other job. It's normal, especially when the cluster is busy. Leave the page open. The session starts by itself, and the button **Connect to Jupyter** appears.
-
 ### `ModuleNotFoundError: No module named 'cartopy'`
 
 The `datascience` environment does not have cartopy. Use plain `plt.pcolormesh` maps, as in this tutorial.
@@ -128,15 +120,15 @@ You have not accepted the ERA5 licence. Open the dataset download page <https://
 
 ### `401 Client Error`, `Unauthorized` or `Missing/incomplete configuration file`
 
-The key file `~/.cdsapirc` is missing or wrong. Open it in the file editor ({ref}`Editing text files <uhpc-editing>`) and compare it with step 5 of [Set up Python and an ERA5 account](../sst_bc/python_setup.md). The key must be your own **Personal Access Token**, with no extra spaces.
+The key file `~/.cdsapirc` is missing or wrong. Open it in the editor ({ref}`Editing files and looking at pictures <uhpc-editing>`) and compare it with step 5 of [Set up Python and an ERA5 account](../sst_bc/python_setup.md). The key must be your own **Personal Access Token**, with no extra spaces.
 
 ### The download waits at `accepted` or `running` for a long time
 
-The Climate Data Store has a queue of its own, and a request can wait there for a while before it starts downloading. Leave it running inside tmux and come back later. It hasn't frozen.
+The Climate Data Store has a queue of its own, and a request can wait there for a while before it starts downloading. Leave it running in the terminal and come back later. It hasn't frozen. The terminal keeps going if you close the browser tab, and stops only when the session ends, so use **Hours** 4 when you start the session.
 
 ### `cdsapi` or `.cdsapirc` is on your Mac
 
-The CDS page has install steps for Windows and macOS. We don't use those steps, because everything runs on the cluster: the tool is installed with `$PY -m pip install --user cdsapi` in step 4 of [Set up Python and an ERA5 account](../sst_bc/python_setup.md), and the key file is `~/.cdsapirc` on the cluster, made in the OnDemand file editor in step 5. A copy on your Mac is unused.
+The CDS page has install steps for Windows and macOS. We don't use those steps, because everything runs on the cluster: the tool is installed with `$PY -m pip install --user cdsapi` in step 4 of [Set up Python and an ERA5 account](../sst_bc/python_setup.md), and the key file is `~/.cdsapirc` on the cluster, made in the VS Code editor in step 5. A copy on your Mac is unused.
 
 ### `ModuleNotFoundError: No module named 'cdsapi'` or `'netCDF4'`
 
