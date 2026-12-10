@@ -71,6 +71,6 @@ The NCAR tutorial has each user clone CESM with git. On UHPC everyone uses the s
 
 ## Compute cost and sharing
 
-- UHPC is shared with other users. Building `F2000climo` at `f19_f19_mg17` with `GMAKE_J=4` takes about 1.5 minutes on the login node. A run with 8 tasks on one node takes about 45 minutes for 5 model days.
+- UHPC is shared with other users. Building `F2000climo` at `f19_f19_mg17` with `GMAKE_J=4` takes a few minutes in a VS Code session. A run with 8 tasks on one node takes about 45 minutes for 5 model days.
 - NCAR's tutorial uses the fully coupled `B1850` compset, which is much more expensive. This tutorial uses `F2000climo` throughout.
 - Start with short tests (5 days), and check `squeue` before submitting so other users can still run. A short test also shows you a mistake in 45 minutes instead of after a day of waiting.
