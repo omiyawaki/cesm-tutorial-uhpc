@@ -2,7 +2,7 @@
 
 In this step you make your own version of the stock SST/ice file, built from ERA5 instead of the Hadley/OI data. The file you make here is your control, the "normal ocean" that every experiment gets compared against. Later you add an anomaly to a copy of it.
 
-All commands run in the OnDemand Shell, inside `tmux`, in your SST folder:
+All commands run in the terminal in VS Code, in your SST folder:
 
 ```bash
 cd $MYROOT/sst
@@ -14,7 +14,7 @@ cd $MYROOT/sst
 $PY make_sst_bc.py download --first-year 1995 --last-year 2005 --out era5_sst_ice_monthly.nc
 ```
 
-`$PY make_sst_bc.py download` runs the script's `download` step with the Python you chose. This asks the Climate Data Store for ERA5 **monthly averaged** `sea_surface_temperature` and `sea_ice_cover` for 1995-2005, already averaged onto a 1-degree grid. The years match those of the stock file. Your request waits in the CDS queue, sometimes for a while, so don't worry if nothing seems to happen at first. You'll see `status has been updated to accepted`, then `running`, then a download bar, and finally `Wrote era5_sst_ice_monthly.nc` (about 13 MB). Stay inside tmux while you wait, so the download keeps going if the tab closes.
+`$PY make_sst_bc.py download` runs the script's `download` step with the Python you chose. This asks the Climate Data Store for ERA5 **monthly averaged** `sea_surface_temperature` and `sea_ice_cover` for 1995-2005, already averaged onto a 1-degree grid. The years match those of the stock file. Your request waits in the CDS queue, sometimes for a while, so don't worry if nothing seems to happen at first. You'll see `status has been updated to accepted`, then `running`, then a download bar, and finally `Wrote era5_sst_ice_monthly.nc` (about 13 MB). The download keeps going if the browser tab closes, but it stops if your VS Code session ends, so start the session with 4 hours.
 
 What you downloaded (variable names as ERA5 delivers them):
 
@@ -71,7 +71,7 @@ If any line is `FAIL`, don't use the file. See [When something goes wrong](../uh
 $PY make_sst_bc.py plot sst_era5_f19_clim.nc --month 8 --compare /usr/local/research/miyawaki/cesm/inputdata/atm/cam/sst/sst_HadOIBl_bc_1.9x2.5_2000climo_c180511.nc --out era5_vs_stock_aug.png
 ```
 
-This writes a picture with three maps for August: your SST, your sea ice, and your SST minus the stock file's SST. To view it, open the OnDemand **Files** app, click **Change directory**, type `/usr/local/research/miyawaki/users/<your-username>/sst` with your username in place of `<your-username>` (`whoami` in the Shell tab prints it), click **OK**, and click the `.png` file.
+This writes a picture with three maps for August: your SST, your sea ice, and your SST minus the stock file's SST. To view it, open the `sst` folder in the file browser on the left in VS Code and click the `.png` file. The picture opens in the editor.
 
 What to expect: over the open ocean the two products agree to within about half a degree on average. The root-mean-square difference in August is about 0.3 K over grid boxes that are entirely ocean. Larger differences show up near coasts and sea-ice edges. Over land the maps look blocky and strange. That looks wrong but doesn't matter, because land is filled and the model never uses it.
 

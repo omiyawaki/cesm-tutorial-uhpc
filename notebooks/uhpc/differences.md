@@ -4,7 +4,7 @@ The NCAR tutorial was written for NCAR's Cheyenne supercomputer and Casper analy
 
 ## Logging in
 
-NCAR users log in to Cheyenne with `ssh` and a two-factor token. On UHPC you'll use **Open OnDemand** at <https://ondemand.hpc.union.edu> (campus network or Union VPN) in your web browser. Its Shell app replaces the NCAR terminal login, its Files app lets you browse and transfer files, and its Jupyter app replaces NCAR's JupyterHub. The shell is `bash`. See [Open OnDemand and shell basics](ondemand_basics.md). Wherever an NCAR page says to `ssh` to Cheyenne or Casper, use the OnDemand Shell tab instead. Do not use `ssh` from the Mac Terminal app.
+NCAR users log in to Cheyenne with `ssh` and a two-factor token. On UHPC you'll use **Open OnDemand** at <https://ondemand.hpc.union.edu> (campus network or Union VPN) in your web browser. Its VS Code app replaces the NCAR terminal login and gives you a file editor too, its Files app lets you transfer files to and from your Mac, and its Jupyter app replaces NCAR's JupyterHub. The shell is `bash`. See [Open OnDemand and shell basics](ondemand_basics.md). Wherever an NCAR page says to `ssh` to Cheyenne or Casper, use the terminal in VS Code instead. Do not use `ssh` from the Mac Terminal app.
 
 ## Scheduler: PBS to Slurm
 
@@ -18,7 +18,7 @@ NCAR users log in to Cheyenne with `ssh` and a two-factor token. On UHPC you'll 
 
 You won't need `salloc` in this tutorial. It's there for later, when you want a compute node to work on directly. CESM's own commands (`./case.submit`, `./case.build`) are the same on both machines. CESM translates `./case.submit` into `sbatch` for you, so you'll rarely type `sbatch` yourself.
 
-- **Building:** on NCAR machines you build with `qcmd -- ./case.build`. On UHPC you run `./case.build` on the login node, in the OnDemand Shell inside tmux. The cluster allows builds there with up to 4 parallel jobs, so set `./xmlchange GMAKE_J=4` first (the UHPC default is 8). Other heavy computing and Jupyter are not allowed on the login node. Don't build in Jupyter, which has a 4-hour limit.
+- **Building:** on NCAR machines you build with `qcmd -- ./case.build`. On UHPC you run `./case.build` directly in the VS Code terminal, which is on a compute node, so you don't need `qcmd`. Set `./xmlchange GMAKE_J=4` first, to match the 4 cores you asked for in the VS Code form (the UHPC default is 8, which is more than your session has).
 - **Every new case:** add the four `user_nl_cice` lines and the `finidat` line in `user_nl_clm` from step 5 of the [quickstart](quickstart.md) before you submit, or the run stops. This includes the cases the NCAR exercises have you make.
 - **Partitions:** `hpcc` (nodes hpcc01-04) and `gpu` (hpcc03 and hpcc04). CESM runs on CPUs, so set `JOB_QUEUE=hpcc`.
 - **GPU nodes:** CPU jobs must use `--exclude=hpcc03,hpcc04`, for example `./case.submit -a="--exclude=hpcc03,hpcc04"`. CESM doesn't add this for you, so always pass it, or your job may land on a node reserved for GPU work.
@@ -71,6 +71,6 @@ The NCAR tutorial has each user clone CESM with git. On UHPC everyone uses the s
 
 ## Compute cost and sharing
 
-- UHPC is shared with other users. Building `F2000climo` at `f19_f19_mg17` with `GMAKE_J=4` takes about 1.5 minutes on the login node. A run with 8 tasks on one node takes about 45 minutes for 5 model days.
+- UHPC is shared with other users. Building `F2000climo` at `f19_f19_mg17` with `GMAKE_J=4` takes a few minutes in a VS Code session. A run with 8 tasks on one node takes 30 to 45 minutes for 5 model days.
 - NCAR's tutorial uses the fully coupled `B1850` compset, which is much more expensive. This tutorial uses `F2000climo` throughout.
-- Start with short tests (5 days), and check `squeue` before submitting so other users can still run. A short test also shows you a mistake in 45 minutes instead of after a day of waiting.
+- Start with short tests (5 days), and check `squeue` before submitting so other users can still run. A short test also shows you a mistake in under an hour instead of after a day of waiting.

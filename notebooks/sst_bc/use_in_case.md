@@ -70,7 +70,7 @@ Then submit the case again, exactly as in the quickstart:
 ./case.submit -a="--exclude=hpcc03,hpcc04"
 ```
 
-The case starts again from day 1, now with your SST file. Like before, it may wait in the queue first. Check on it with `squeue -u $USER`. About 45 minutes after it starts, there is no job row under the header and `cat CaseStatus` ends with `case.run success` and `st_archive success`. Then look for your file name in the data-ocean log:
+The case starts again from day 1, now with your SST file. Like before, it may wait in the queue first. Check on it with `squeue -u $USER`. About 30 to 45 minutes after it starts, there is no job row under the header and `cat CaseStatus` ends with `case.run success` and `st_archive success`. Then look for your file name in the data-ocean log:
 
 ```bash
 zgrep "readstrm) open" $MYROOT/archive/f2000.test/logs/ocn.log.*
@@ -78,7 +78,7 @@ zgrep "readstrm) open" $MYROOT/archive/f2000.test/logs/ocn.log.*
 
 `zgrep` searches inside compressed (`.gz`) files, like `grep` does for plain files. Each run left one ocean log, so you see one line per run. The last line belongs to the run you just made and should end with `.../sst/sst_example_enso.nc`. If it does, CESM ran with an SST file you built yourself, which is what your own experiment will do too. The line before it, from the quickstart run, shows the stock HadOIBl file. If `zgrep` prints nothing, email me the output of `ls $MYROOT/archive/f2000.test/logs`.
 
-Keep a note of which SST file each case used. Months from now, you won't remember. Open the case's notes file, `README.case` in `/usr/local/research/miyawaki/users/<your-username>/cases/f2000.test`, in the file editor ({ref}`Editing text files <uhpc-editing>`). Add a line at the bottom such as `SST file: sst_example_enso.nc (idealized El Nino warm patch)`, and click **Save**.
+Keep a note of which SST file each case used. Months from now, you won't remember. Open the case's notes file, `README.case` in the `cases/f2000.test` folder, in the VS Code editor ({ref}`Editing files and looking at pictures <uhpc-editing>`). Add a line at the bottom such as `SST file: sst_example_enso.nc (idealized El Nino warm patch)`, and press **Cmd-S** to save.
 
 ## 5. Map the response
 

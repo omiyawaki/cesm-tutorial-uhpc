@@ -8,20 +8,17 @@ You already have a UHPC account. Your username is the first part of your Union e
 
 Your cluster password is **not** your Union (Okta) password, and mixing the two up is the most common reason a login fails. The cluster administrators emailed you a temporary password when they made your account, and you chose a new cluster password the first time you logged in. (If you haven't logged in yet and aren't sure how to set it, email me and we'll do it together.) Use that cluster password for OnDemand, and your Union password only for the VPN. If you forget the cluster password, email <a href="mailto:hpcadmin@union.edu">hpcadmin@union.edu</a> from your Union email address and ask them to reset it.
 
-You won't need the Mac Terminal app for anything here. Every command goes into the OnDemand Shell tab.
+You won't need the Mac Terminal app for anything here. Every command goes into the terminal in VS Code.
 
-## 1. Open OnDemand and start a shell
+## 1. Open OnDemand and start VS Code
 
 1. Connect to the Union VPN with the **Cisco Secure Client** app (see [Getting started on Union HPC](start_here.md) for the one-time setup). The cluster's website won't load from off campus without it.
 2. In Safari or Chrome, go to <https://ondemand.hpc.union.edu>. A small sign-in box appears. Type your cluster username and password.
-3. In the top menu, click **Clusters** → **HPC Cluster Shell Access**. A black command-line window opens in a new browser tab.
-4. Type this line to get into tmux, so your work keeps running if the tab closes:
+3. In the top menu, click **Interactive Apps** → **Servers** → **VS Code**. Set **Hours** to 4, **CPU cores** to 4, and **Folder to open** to `/usr/local/research/miyawaki/users/<your-username>` with your username in place of `<your-username>`. Leave **GPUs** at 0, and click **Launch**.
+4. When the session card says **Running**, click **Connect to VS Code**. VS Code opens in a new browser tab.
+5. Click the menu button (three horizontal lines) at the top left, then **Terminal** → **New Terminal**. If VS Code asks whether you trust the authors of the files in this folder, click **Trust Folder & Continue**. A command line opens in the bottom half of the window.
 
-```bash
-tmux attach -t cesm || tmux new -s cesm
-```
-
-This line goes back to your tmux session named `cesm` if it exists, and starts a new one with that name if it does not (`||` means "if the first command fails, run the second"). If you see `no sessions` first, that's normal the first time. Use the same line every time you open a Shell tab.
+[Open OnDemand and shell basics](ondemand_basics.md) has screenshots of each of these steps. From here on, "the terminal" means this command line. It keeps running if you close the browser tab, and you can get back to it through **My Interactive Sessions** → **Connect to VS Code**, as long as the session hasn't ended.
 
 ## 2. Check that your account is ready
 
@@ -33,7 +30,7 @@ id
 
 ## 3. Set up your environment
 
-These lines tell the shell where the compilers, the shared CESM code and your own folder are. Type them, or copy them from this page and paste them into the Shell tab with **Cmd-V**. Press **Enter** after each line.
+These lines tell the shell where the compilers, the shared CESM code and your own folder are. Type them, or copy them from this page and paste them into the terminal with **Cmd-V**. Press **Enter** after each line.
 
 ```bash
 source /usr/local/research/miyawaki/opt/cesm-deps/ENV.sh
@@ -49,7 +46,7 @@ ls $MYROOT
 - `mkdir -p` makes the three folders inside it: one for cases (your settings), one for run files and one for finished output.
 - `ls $MYROOT` lists what is in your folder. You should see `archive  cases  scratch`.
 
-The shell forgets these settings when it closes, and retyping them every session is tedious. To have them set every time you log in, add them to the end of the file `~/.bashrc`, which the shell runs at every login. Open it in the OnDemand file editor, as described in {ref}`Editing text files <uhpc-editing>`: in the dashboard tab click **Files** → **Home Directory**, tick **Show Dotfiles**, click **⋮** next to `.bashrc`, and click **Edit**. Click just after the last character of the last line and press **Enter** to start a new line. Copy this block from this page and paste it with **Cmd-V**:
+The shell forgets these settings when it closes, and retyping them every session is tedious. To have them set every time you log in, add them to the end of the file `~/.bashrc`, which the shell runs at every login. Open it in the VS Code editor, as described in {ref}`Editing files and looking at pictures <uhpc-editing>`: click the menu button, then **File** → **Open File...**, type `~/.bashrc` in the box at the top, and press **Enter**. If VS Code asks about untrusted files, tick **Remember my decision for all workspaces** and click **Open**. Click just after the last character of the last line and press **Enter** to start a new line. Copy this block from this page and paste it with **Cmd-V**:
 
 ```bash
 source /usr/local/research/miyawaki/opt/cesm-deps/ENV.sh
@@ -57,7 +54,7 @@ export CESMROOT=/usr/local/research/miyawaki/cesm/cesm2
 export MYROOT=/usr/local/research/miyawaki/users/$USER
 ```
 
-Click **Save** and close the editor tab. Back in the OnDemand Shell tab, load the file and check it:
+Press **Cmd-S** to save and close the tab. Back in the terminal, load the file and check it:
 
 ```bash
 source ~/.bashrc
@@ -111,7 +108,7 @@ Next, set up the case, which writes the scripts and settings files the build and
 
 `./case.setup` ends with `You can now run './preview_run' to get more info on how your case will be run`. It also makes the files `user_nl_cam`, `user_nl_cice` and others, where you write model settings.
 
-Now add four sea-ice settings that every UHPC case needs. Without them the sea-ice model doesn't work with the input files on UHPC and the run stops. Open `user_nl_cice` in the file editor: in the dashboard tab click **Files** → **Home Directory**, click **Change directory**, type `/usr/local/research/miyawaki/users/<your-username>/cases/f2000.test` with your username in place of `<your-username>`, and click **OK**. Then click **⋮** next to `user_nl_cice` and click **Edit**. The file has a few lines starting with `!`, which are comments, so leave them as they are. Click at the end of the last line, press **Enter**, and type or paste these four lines exactly, including the `=` signs, the dots around `.false.` and the double quotes around `"default"`:
+Now add four sea-ice settings that every UHPC case needs. Without them the sea-ice model doesn't work with the input files on UHPC and the run stops. Open `user_nl_cice` in the VS Code editor. In the file browser on the left, click the arrow next to `cases`, then the arrow next to `f2000.test`, and click `user_nl_cice` in the list of files (scroll down if you don't see it yet). The file has a few lines starting with `!`, which are comments, so leave them as they are. Click at the end of the last line, press **Enter**, and type or paste these four lines exactly, including the `=` signs, the dots around `.false.` and the double quotes around `"default"`:
 
 ```
 ktherm = 1
@@ -120,15 +117,15 @@ shortwave = "default"
 highfreq = .false.
 ```
 
-Click **Save** and close the editor tab.
+Press **Cmd-S** to save.
 
-Next, ask the atmosphere for daily output, so you'll have maps to look at when the run finishes. By default CAM only writes monthly averages, and a 5-day run ends before the first month is over, so without this line you'd get no atmosphere output at all. In the same folder in the Files app, click **⋮** next to `user_nl_cam`, click **Edit**, click at the end of the last line, press **Enter**, and type this line:
+Next, ask the atmosphere for daily output, so you'll have maps to look at when the run finishes. By default CAM only writes monthly averages, and a 5-day run ends before the first month is over, so without this line you'd get no atmosphere output at all. In the same folder in the file browser, click `user_nl_cam`, click at the end of the last line, press **Enter**, and type this line:
 
 ```
 nhtfrq = -24
 ```
 
-`nhtfrq = -24` means "write an average every 24 hours". Click **Save** and close the editor tab.
+`nhtfrq = -24` means "write an average every 24 hours". Press **Cmd-S** to save.
 
 The last settings file is `user_nl_clm`, for the land model. A new case would start the land from a file on a different grid, and converting it needs more memory than a test job gets, so the run would stop after about 25 minutes with `OUT_OF_MEMORY`. Instead, point it at a land starting file I've already made for this grid. Open `user_nl_clm` the same way and paste this as one line, including the single quotes:
 
@@ -136,7 +133,7 @@ The last settings file is `user_nl_clm`, for the land model. A new case would st
 finidat = '/usr/local/research/miyawaki/cesm/inputdata/lnd/clm2/initdata_map/clmi.f2000climo_ctrl_f19.clm2.r.0001-01-06-00000.layout_matched.nc'
 ```
 
-Click **Save** and close the editor tab. Back in the OnDemand Shell tab, check the file and build the model, one command at a time:
+Press **Cmd-S** to save. Then click in the terminal at the bottom, check the files and build the model, one command at a time:
 
 ```bash
 cat user_nl_cice
@@ -144,9 +141,9 @@ cat user_nl_cice
 ./case.build
 ```
 
-`cat user_nl_cice` prints the file, so you can check that the four lines are at the end. (Type `cat user_nl_cam` and `cat user_nl_clm` too, to check the lines you added there.) `GMAKE_J=4` tells the build to compile 4 files at a time. `./case.build` compiles the model, turning CESM's Fortran code into a program for your case. It prints a lot of output, and some of it can look alarming, including lines such as `Component mct build complete with 42 warnings`. Those warnings are normal. What matters is the last line, `MODEL BUILD HAS FINISHED SUCCESSFULLY`. On UHPC it takes about 1.5 minutes, and the line `Time spent building:` near the end gives the time in seconds. Stay inside tmux while it runs, so a closed tab doesn't stop it.
+`cat user_nl_cice` prints the file, so you can check that the four lines are at the end. (Type `cat user_nl_cam` and `cat user_nl_clm` too, to check the lines you added there.) `GMAKE_J=4` tells the build to compile 4 files at a time. `./case.build` compiles the model, turning CESM's Fortran code into a program for your case. It prints a lot of output, and some of it can look alarming, including lines such as `Component mct build complete with 42 warnings`. Those warnings are normal. What matters is the last line, `MODEL BUILD HAS FINISHED SUCCESSFULLY`. On UHPC it takes a few minutes, and the line `Time spent building:` near the end gives the time in seconds. If the browser tab closes while it runs, the build keeps going. Reconnect to your session and look in the terminal.
 
-The build runs on the shared login computer. The cluster allows builds there, with up to 4 parallel compile processes, which is what `GMAKE_J=4` sets. The model itself never runs there: it goes to a compute node through `./case.submit`.
+The build runs on the compute node your VS Code session is using, with the 4 cores you asked for, and `GMAKE_J=4` is what lets it use all four. The model itself doesn't run in your session: `./case.submit` sends it to the queue as a separate job.
 
 ## 6. Submit with Slurm
 
@@ -164,7 +161,7 @@ It prints the `sbatch` commands CESM will use, including `-p hpcc` and `--time 0
 
 `-a="--exclude=hpcc03,hpcc04"` keeps the job off hpcc03 and hpcc04, the two nodes reserved for GPU work. CESM doesn't add this for you, so always add it when you submit. Type the `=` right after `-a`: without it, `case.submit` mistakes `--exclude` for one of its own options and stops with `expected one argument`. You should see lines that include `Submitted job id is` followed by a number, once for `case.run` (the model) and once for `case.st_archive` (copying the output afterwards). Write the numbers down, since you'll need them if something goes wrong.
 
-A 5-day run takes about 45 minutes once it starts, and it may wait in the queue before that if the cluster is busy. It keeps running if you close OnDemand or shut your Mac, so you don't need to watch it.
+You're submitting from the terminal of your VS Code session, and that works fine. `./case.submit` hands the run to the queue as its own job, which doesn't depend on your session. A 5-day run takes 30 to 45 minutes once it starts, and it may wait in the queue before that if the cluster is busy. It keeps running if you close OnDemand, delete your VS Code session or shut your Mac, so you don't need to watch it.
 
 ## 7. Check on the job
 
@@ -178,7 +175,7 @@ squeue -u $USER
 cat CaseStatus
 ```
 
-`cat` prints a whole file. If you'd rather read it in the browser, open the case folder in the Files app and click `CaseStatus`: the Files app shows a text file or a picture when you click its name. The last lines should include `case.run success` and `st_archive success`. If you see both, your first CESM run worked. If they say `error`, see [When something goes wrong](when_things_go_wrong.md).
+`cat` prints a whole file. If you'd rather read it in the editor, click `CaseStatus` in the case folder in the file browser on the left. The last lines should include `case.run success` and `st_archive success`. If you see both, your first CESM run worked. If they say `error`, see [When something goes wrong](when_things_go_wrong.md).
 
 Two more commands are useful later. `sacct -j <jobid>` shows how a finished job ended (`COMPLETED`, `FAILED` or `TIMEOUT`), and `scancel <jobid>` cancels a job. Replace `<jobid>` with the number you wrote down.
 
@@ -191,7 +188,7 @@ ls $MYROOT/archive/f2000.test/rest
 ls $MYROOT/cases/f2000.test/timing
 ```
 
-These are the run folder (where the model works), the compressed log files, the restart files, and the speed and cost of the run. You can also browse these folders in the OnDemand **Files** app.
+These are the run folder (where the model works), the compressed log files, the restart files, and the speed and cost of the run. You can also browse these folders in the file browser on the left in VS Code, where `scratch`, `archive` and `cases` are the three folders inside your own folder. Clicking a log file opens it in the editor.
 
 The atmosphere's output is in `atm/hist`:
 
